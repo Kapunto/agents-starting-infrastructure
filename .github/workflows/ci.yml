@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ensure scripts are executable
+        run: chmod +x scripts/agent/*.sh
+
+      - name: Validate shell scripts
+        run: |
+          bash -n scripts/agent/bootstrap-project.sh
+          bash -n scripts/agent/scope-check.sh
+          bash -n scripts/agent/validate.sh
+          bash -n scripts/agent/create-pr.sh
+
+      - name: Build project profile
+        run: scripts/agent/bootstrap-project.sh
+
+      - name: Run agent validation
+        run: scripts/agent/validate.sh
